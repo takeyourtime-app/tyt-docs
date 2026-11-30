@@ -31,7 +31,7 @@ Planning (no roadmap, no planning issues), client-specific content (data, contac
 ---
 
 ## 2. Principles
-1. **Single source of truth.** Written once here; other repositories reference IDs, never copy and edit.
+1. **Single source of truth.** Written once here. Other repositories carry a read-only copy and reference IDs; they never edit it.
 2. **Complete and precise.** Every requirement has testable acceptance criteria.
 3. **Traceable.** Stable IDs, never reused or renumbered.
 4. **Self-contained.** One topic per file, front-matter metadata, readable on its own.
@@ -49,7 +49,7 @@ tyt-docs/
 ├── README.md                  # Landing page
 ├── CLAUDE.md                  # Rules for AI in this repo
 ├── CONTRIBUTING.md            # How to write docs here (from this file, at the end of the build)
-├── templates/                 # requirement, adr, project-description, user-guide, project-claude (CLAUDE.md block for project repos)
+├── templates/                 # requirement, nfr, business-rule, adr, project-description, user-guide, project-claude (CLAUDE.md block for project repos)
 ├── tools/                     # check.ts: links, front matter, IDs, references, status (ADR-0010)
 └── docs/                      # Content (tree below)
 ```
@@ -61,7 +61,7 @@ docs/
 │   ├── vision.md              # Vision, delivery model, value proposition
 │   ├── roles.md               # Guest, Staff, Owner (super user); Operator (me, outside the app)
 │   ├── features.md            # Features per area and per app, linking to requirement IDs
-│   ├── scope.md               # Out of scope + backlog
+│   └── scope.md               # Out of scope + backlog
 ├── domain/
 │   ├── glossary.md            # Terms, with their French UI equivalent
 │   ├── entities.md            # Business, Settings, Service, StaffMember, Booking, User, AuditEntry, …
@@ -96,7 +96,7 @@ docs/
 │   ├── tyt-web.md             # Guest booking website
 │   ├── tyt-admin.md           # Back-office
 │   ├── tyt-mobile.md          # Staff and owner app
-│   └── portfolio.md
+│   └── portfolio.md           # Open question: what this repository is
 ├── architecture/
 │   ├── overview.md            # Context and container diagrams
 │   ├── data-model.md          # ER diagram
@@ -118,7 +118,7 @@ docs/
 │   └── accessibility.md
 ├── design/
 │   └── design-spec.md         # Core design + the ready-made themes and what a theme changes
-├── operations/                # For me as operator (written mostly in Phase 7)
+├── operations/                # For me as operator (written mostly in the final phase, ADR-0004)
 │   ├── installation.md        # Install a new client: server settings, owner account command, demo-data command
 │   ├── upgrade.md             # Move a client to a new core version
 │   └── releases.md            # Versioning of the core, database migrations, release notes
@@ -150,6 +150,11 @@ docs/
 | Guides | Plain-text step-by-step tasks covering every feature of the role, plus troubleshooting |
 | Interview | 4–8 questions per project, concise answers, links to docs |
 
+### What and how: one place per fact
+- **Requirements and domain say *what***: testable statements with IDs (FR, NFR, BR), entities and their business attributes.
+- **Architecture, security, standards and design say *how***: they **cite the IDs** they serve and never restate them.
+- Example: `requirements/functional/audit.md` says what is logged (`FR-AUDIT-*`); `security/audit-log.md` says how it is stored, retained and protected, and cites `FR-AUDIT-*`. `domain/entities.md` gives business attributes; `architecture/data-model.md` gives storage (tables, encryption, indexes) and links to the entities.
+
 ---
 
 ## 5. Requirement format
@@ -174,7 +179,6 @@ A new area means a new file, and the reverse.
 
 | Field | Value |
 |---|---|
-| Priority | MVP |
 | Roles | Staff, Owner |
 | Projects | tyt-contract, tyt-api, tyt-admin, tyt-mobile |
 | Business rules | BR-002, BR-005 |
@@ -195,9 +199,56 @@ As a staff member, I want to confirm a booking request after calling the guest, 
 
 **Notes**
 Guests cannot confirm or change bookings (BR-004).
+
+**Open questions**
+None.
 ```
 
-Rules: Given/When/Then criteria (they become tests); the **Projects** field says which repositories implement the requirement.
+Rules:
+- Given/When/Then criteria (they become tests).
+- The **Projects** field says which repositories implement the requirement. Known repositories are the files in `projects/` (except `overview.md`).
+- **Roles**: Guest, Staff, Owner, Operator, or System (automatic behaviour).
+- Requirements exist for the **MVP only**. Backlog items stay in `product/scope.md` until they are promoted, so there is no priority field.
+
+### Non-functional requirement template
+```markdown
+### NFR-PERFORMANCE-001 — Booking page response time
+
+| Field | Value |
+|---|---|
+| Projects | tyt-api, tyt-web |
+| Status | Draft / Approved |
+
+**Statement**
+The guest booking pages respond quickly on a mobile connection.
+
+**Criteria**
+1. 95 % of available-slot requests return in under 500 ms with demo data.
+
+**Verified by**
+Load test in tyt-api CI (or: test, scan, review, checklist).
+
+**Open questions**
+None.
+```
+
+### Business rule format (`domain/business-rules.md`)
+```markdown
+### BR-002 — Pending and confirmed bookings block their slot
+
+| Field | Value |
+|---|---|
+| Status | Draft / Approved |
+
+**Rule**
+A booking with status `Pending` or `Confirmed` makes its slot unavailable to anyone else.
+
+**Rationale**
+No double booking, even before staff confirm by phone (ADR-0006).
+
+**Open questions**
+None.
+```
 
 ---
 
@@ -207,11 +258,14 @@ Rules: Given/When/Then criteria (they become tests); the **Projects** field says
 - Front matter in every file:
 ```yaml
 ---
-title: Booking management
+title: Vision
 status: draft        # draft | approved
 ---
 ```
 No date field: git records when each file changed.
+- **Exceptions** (status is not stored in front matter, only `title`):
+  - **Requirement files and `domain/business-rules.md`**: each requirement or rule has its own `Status`; the file's status is derived from them, not written.
+  - **ADRs**: the ADR's own `Status` is the only status (`Proposed` = draft, `Accepted` = approved, or `Superseded by NNNN`).
 
 ### Status and approval
 A status answers one question: **have I (the maintainer) validated it?** It never says whether something is built.
@@ -219,14 +273,15 @@ A status answers one question: **have I (the maintainer) validated it?** It neve
 | Level | Values | Meaning |
 |---|---|---|
 | File (front matter `status`) | `draft` / `approved` | `draft`: written or changed by Claude Code, not yet validated. `approved`: read and validated. |
-| Requirement (`Status` field) | `Draft` / `Approved` | Each requirement is validated on its own. |
+| Requirement or business rule (`Status` field) | `Draft` / `Approved` | Each one is validated on its own. |
+| ADR (`Status` field) | `Proposed` / `Accepted` / `Superseded by NNNN` | Claude Code may only write `Proposed`. |
 
-- **New or changed content is `draft`.** Any change to an approved file or requirement sets it back to `draft` until it is validated again.
-- **Requirement files follow their requirements.** A requirement file is `approved` only when every requirement in it is `Approved`; if any is `Draft`, the file is `draft`. CI checks this.
+- **New or changed content is `draft`.** Any change to approved content sets it back to `draft` until it is validated again.
+- **Nothing with an open question is approved.** A requirement or business rule whose *Open questions* block is not `None.` cannot be `Approved`. CI checks this.
 - **No "Implemented" status.** Progress is not tracked here. Whether a requirement is built is shown in the implementing repository, by tests named after its ID (e.g. `FR-BOOKINGS-003: confirming a pending booking sets it to Confirmed`).
-- **Only approved requirements are implemented** (section 7).
+- **Only approved requirements and business rules are implemented** (section 7).
 
-Example: Claude Code writes `bookings.md` (all `Draft`, file `draft`) → I approve 8 of 10 requirements (file stays `draft`; those 8 can be implemented) → the last 2 are resolved and approved → the file becomes `approved`.
+Example: Claude Code writes `bookings.md` (all `Draft`) → I approve 8 of 10 requirements (those 8 can be implemented) → the last 2 have open questions; once answered and approved, the whole file is approved.
 
 ---
 
@@ -234,18 +289,19 @@ Example: Claude Code writes `bookings.md` (all `Draft`, file `draft`) → I appr
 Claude Code works inside one repository at a time and never reads another one. Each project repository therefore carries a **read-only copy** of `docs/`. There is no extraction tool and no task file: **the requirement is the task.**
 
 1. **Write and approve** in tyt-docs, then commit.
-2. **Sync** in the project repository (done by me):
+2. **Sync** in the project repository (done by me), always from a clean, up-to-date `main` of tyt-docs, so no draft branch leaks in:
    ```sh
    rsync -a --delete ../tyt-docs/docs/ docs/tyt-docs/
-   git commit -m "docs: sync tyt-docs <commit>"
+   git add docs/tyt-docs
+   git commit -m "docs: sync tyt-docs $(git -C ../tyt-docs rev-parse --short HEAD)"
    ```
    The diff shows which requirements changed since the last sync.
-3. **Implement by ID** in the project repository: *"Implement FR-BOOKINGS-003"*. Claude Code reads `docs/tyt-docs/projects/<repo>.md`, the requirement, its business rules, the glossary and the standards, implements it and names the tests after the ID. *"What's left?"*: approved requirements for this repository minus the IDs cited in its tests.
+3. **Implement by ID** in the project repository: *"Implement FR-BOOKINGS-003"*. Claude Code reads `docs/tyt-docs/projects/<repo>.md`, the requirement, its business rules, the glossary and the standards, implements it and names the tests after the ID. *"What's left?"*: approved functional requirements for this repository minus the IDs cited in its tests. Non-functional requirements are checked as their *Verified by* field says.
 4. **Unclear or wrong requirement:** Claude Code stops and asks. I fix it in tyt-docs, approve, sync again.
 
 Each project repository's `CLAUDE.md` includes the block from `templates/project-claude.md`:
 - Requirements are in `docs/tyt-docs/`, a read-only copy of tyt-docs. Never edit it.
-- Implement only requirements that are `Approved` and whose **Projects** field includes this repository.
+- Implement only requirements that are `Approved` and whose **Projects** field includes this repository, and only business rules that are `Approved`.
 - Name tests after the requirement ID.
 - If a requirement is unclear or wrong, stop and ask; don't decide.
 - Bugs, refactoring and tooling that don't change what the product does are local work and don't need tyt-docs.
@@ -253,10 +309,10 @@ Each project repository's `CLAUDE.md` includes the block from `templates/project
 ## 8. CI checks
 Run by `npm run lint` (markdownlint-cli2) and `npm run check` (`tools/check.ts`), see ADR-0010.
 
-Markdown lint · broken internal links · ID format and uniqueness · references resolve · front matter present · file status consistent with its requirements · **Projects** values are known repositories.
+Markdown lint · broken internal links · front matter present (with the exceptions of section 6) · ID format and uniqueness · references resolve · nothing `Approved` with open questions · **Projects** values are known repositories.
 
-## 9. Published version (option, Phase 7)
-Markdown stays the source; a static site can be generated later. Recommended: **Astro Starlight** (built-in i18n). Alternatives: Docusaurus, Zensical. Material for MkDocs is excluded (end of life, November 2026). Decision in an ADR at Phase 7.
+## 9. Published version (option)
+Markdown stays the source. A static site may be generated later; the tool is decided in an ADR at that time.
 
 ## 10. Definition of done (per document)
 - [ ] Follows its template and section 4

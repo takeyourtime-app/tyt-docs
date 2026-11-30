@@ -24,10 +24,9 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 8. **Small pull requests:** one build step (or part of one) per pull request.
 
 ## Commands
-<!-- Filled once tools exist -->
-- Lint: `…`
-- Check links: `…`
-- Check IDs and references: `…`
+Available from build Step 1 (ADR-0010). Run both before declaring a change done.
+- Lint: `npm run lint`
+- Check links, front matter, IDs, references, statuses: `npm run check`
 
 ## Conventions
 - Conventional Commits: `docs:`, `chore:`, `ci:`.
@@ -35,11 +34,11 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 
 ## What the AI must NOT do
 - Change the product definition or an accepted ADR without being asked.
-- Set any status to `approved` / `Approved`. New or changed content is always `draft`; only I approve (docs definition §6).
+- Set any status to `approved` / `Approved`, or an ADR to `Accepted`. New or changed content is always `draft` (ADRs: `Proposed`); only I approve (docs definition §6).
 - Add planning content (roadmaps, task lists for development).
 - Disable CI checks to make a pull request pass.
 
 ## Human responsibilities
-- Validating every product rule and requirement, by setting its status to `approved` (docs definition §6)
+- Validating every product rule, requirement and ADR, by setting its status to `approved` / `Accepted` (docs definition §6)
 - Final review of every pull request
 - Logging notable AI mistakes in `docs/ai/ai-mistakes-log.md`
