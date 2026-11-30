@@ -13,7 +13,7 @@ Source for the product itself: `_bootstrap/product-definition.md` (validated v4)
 - **extensive descriptions of every repository** that makes up TYT;
 - domain, architecture, security, decisions, standards, design, operations, AI workflow, user guides, interview notes.
 
-The other repositories are **built from it**: requirements are extracted per repository and given to Claude Code (section 7).
+The other repositories are **built from it**: each one carries a read-only copy of `docs/`, and Claude Code implements requirements by ID (section 7).
 
 **Core only.** TYT is identical for every client; each installation is customised only through the back-office Settings (ADR-0005). Nothing specific to one client (their data, contacts, server settings) is written here.
 
@@ -21,7 +21,7 @@ The other repositories are **built from it**: requirements are extracted per rep
 | Rank | Reader | Needs |
 |---|---|---|
 | 1 | **Me (developer and operator)** | Complete, precise, quick to look things up |
-| 2 | **Claude Code** | Self-contained files, unambiguous rules, stable IDs, easy extraction |
+| 2 | **Claude Code** | Self-contained files, unambiguous rules, stable IDs |
 | 3 | **Interviewers** | Decisions, trade-offs, architecture, security, testing, AI workflow |
 | 4 | **Clients** | Product overview, user guides, proof of quality and security |
 
@@ -34,7 +34,7 @@ Planning (no roadmap, no planning issues), client-specific content (data, contac
 1. **Single source of truth.** Written once here; other repositories reference IDs, never copy and edit.
 2. **Complete and precise.** Every requirement has testable acceptance criteria.
 3. **Traceable.** Stable IDs, never reused or renumbered.
-4. **Extractable.** One topic per file, self-contained, front-matter metadata.
+4. **Self-contained.** One topic per file, front-matter metadata, readable on its own.
 5. **English only.** The documentation is written in English. The product itself stays bilingual (EN/FR); the glossary gives the French UI term for each domain term.
 6. **Readable on GitHub.** Plain Markdown + Mermaid; no generator-specific syntax.
 7. **Docs as code.** Pull requests, CI checks.
@@ -49,17 +49,14 @@ tyt-docs/
 ├── README.md                  # Landing page
 ├── CLAUDE.md                  # Rules for AI in this repo
 ├── CONTRIBUTING.md            # How to write docs here (from this file, at the end of the build)
-├── CHANGELOG.md
-├── templates/                 # requirement, adr, project-description, user-guide
-├── tools/                     # ID check, requirement extraction
-├── extracts/                  # Generated requirement bundles per repository
+├── templates/                 # requirement, adr, project-description, user-guide, project-claude (CLAUDE.md block for project repos)
+├── tools/                     # check.ts: links, front matter, IDs, references, status (ADR-0010)
 └── docs/                      # Content (tree below)
 ```
 
 ### Content tree
 ```
 docs/
-├── index.md
 ├── product/
 │   ├── vision.md              # Vision, delivery model, value proposition
 │   ├── roles.md               # Guest, Staff, Owner (super user); Operator (me, outside the app)
@@ -71,7 +68,6 @@ docs/
 │   ├── booking-lifecycle.md   # Pending → Confirmed/Rejected → Cancelled/Completed/NoShow (state diagram)
 │   └── business-rules.md      # BR-xxx
 ├── requirements/
-│   ├── index.md               # How requirements work; full ID index
 │   ├── functional/
 │   │   ├── request.md         # Guest booking request
 │   │   ├── availability.md    # Slot calculation
@@ -130,16 +126,14 @@ docs/
 ├── ai/
 │   ├── ai-workflow.md
 │   ├── ai-mistakes-log.md
-│   └── working-with-extracts.md
+│   └── working-in-project-repos.md # How project repos use tyt-docs (section 7)
 ├── guides/                    # Plain text, no screenshots, clear and complete
 │   ├── guest-guide.md         # How to request a booking
 │   ├── staff-guide.md
 │   └── owner-guide.md
-├── interview/                 # Public
-│   ├── general.md
-│   └── <project>.md
-└── history/
-    └── lessons-learned.md
+└── interview/                 # Public
+    ├── general.md
+    └── <project>.md           # One per repository in projects/
 ```
 
 ---
@@ -184,7 +178,7 @@ A new area means a new file, and the reverse.
 | Roles | Staff, Owner |
 | Projects | tyt-contract, tyt-api, tyt-admin, tyt-mobile |
 | Business rules | BR-002, BR-005 |
-| Status | Draft / Approved / Implemented |
+| Status | Draft / Approved |
 
 **User story**
 As a staff member, I want to confirm a booking request after calling the guest, so that the appointment is fixed.
@@ -203,7 +197,7 @@ As a staff member, I want to confirm a booking request after calling the guest, 
 Guests cannot confirm or change bookings (BR-004).
 ```
 
-Rules: Given/When/Then criteria (they become tests); the **Projects** field drives extraction.
+Rules: Given/When/Then criteria (they become tests); the **Projects** field says which repositories implement the requirement.
 
 ---
 
@@ -214,21 +208,52 @@ Rules: Given/When/Then criteria (they become tests); the **Projects** field driv
 ```yaml
 ---
 title: Booking management
-status: draft
-updated: 2026-11-29
+status: draft        # draft | approved
 ---
 ```
+No date field: git records when each file changed.
+
+### Status and approval
+A status answers one question: **have I (the maintainer) validated it?** It never says whether something is built.
+
+| Level | Values | Meaning |
+|---|---|---|
+| File (front matter `status`) | `draft` / `approved` | `draft`: written or changed by Claude Code, not yet validated. `approved`: read and validated. |
+| Requirement (`Status` field) | `Draft` / `Approved` | Each requirement is validated on its own. |
+
+- **New or changed content is `draft`.** Any change to an approved file or requirement sets it back to `draft` until it is validated again.
+- **Requirement files follow their requirements.** A requirement file is `approved` only when every requirement in it is `Approved`; if any is `Draft`, the file is `draft`. CI checks this.
+- **No "Implemented" status.** Progress is not tracked here. Whether a requirement is built is shown in the implementing repository, by tests named after its ID (e.g. `FR-BOOKINGS-003: confirming a pending booking sets it to Confirmed`).
+- **Only approved requirements are implemented** (section 7).
+
+Example: Claude Code writes `bookings.md` (all `Draft`, file `draft`) → I approve 8 of 10 requirements (file stays `draft`; those 8 can be implemented) → the last 2 are resolved and approved → the file becomes `approved`.
 
 ---
 
-## 7. Requirement extraction
-- `tools/extract` reads `docs/requirements/**`, `docs/domain/business-rules.md` and `docs/projects/<repo>.md`, and writes `extracts/<repo>.md`.
-- A bundle contains: the project description, every requirement whose **Projects** field includes the repository, the referenced business rules, and the relevant standards.
-- The target repository gets it as `docs/REQUIREMENTS.md`; its `CLAUDE.md` says: *"Requirements: see docs/REQUIREMENTS.md, extracted from tyt-docs. Don't edit; change tyt-docs instead."*
-- Each bundle shows the `tyt-docs` commit it came from.
+## 7. How project repositories use tyt-docs (ADR-0009)
+Claude Code works inside one repository at a time and never reads another one. Each project repository therefore carries a **read-only copy** of `docs/`. There is no extraction tool and no task file: **the requirement is the task.**
+
+1. **Write and approve** in tyt-docs, then commit.
+2. **Sync** in the project repository (done by me):
+   ```sh
+   rsync -a --delete ../tyt-docs/docs/ docs/tyt-docs/
+   git commit -m "docs: sync tyt-docs <commit>"
+   ```
+   The diff shows which requirements changed since the last sync.
+3. **Implement by ID** in the project repository: *"Implement FR-BOOKINGS-003"*. Claude Code reads `docs/tyt-docs/projects/<repo>.md`, the requirement, its business rules, the glossary and the standards, implements it and names the tests after the ID. *"What's left?"*: approved requirements for this repository minus the IDs cited in its tests.
+4. **Unclear or wrong requirement:** Claude Code stops and asks. I fix it in tyt-docs, approve, sync again.
+
+Each project repository's `CLAUDE.md` includes the block from `templates/project-claude.md`:
+- Requirements are in `docs/tyt-docs/`, a read-only copy of tyt-docs. Never edit it.
+- Implement only requirements that are `Approved` and whose **Projects** field includes this repository.
+- Name tests after the requirement ID.
+- If a requirement is unclear or wrong, stop and ask; don't decide.
+- Bugs, refactoring and tooling that don't change what the product does are local work and don't need tyt-docs.
 
 ## 8. CI checks
-Markdown lint · broken links · ID format and uniqueness · references resolve · front matter present · extracts up to date.
+Run by `npm run lint` (markdownlint-cli2) and `npm run check` (`tools/check.ts`), see ADR-0010.
+
+Markdown lint · broken internal links · ID format and uniqueness · references resolve · front matter present · file status consistent with its requirements · **Projects** values are known repositories.
 
 ## 9. Published version (option, Phase 7)
 Markdown stays the source; a static site can be generated later. Recommended: **Astro Starlight** (built-in i18n). Alternatives: Docusaurus, Zensical. Material for MkDocs is excluded (end of life, November 2026). Decision in an ADR at Phase 7.
@@ -237,4 +262,3 @@ Markdown stays the source; a static site can be generated later. Recommended: **
 - [ ] Follows its template and section 4
 - [ ] IDs valid, references resolve
 - [ ] CI passes
-- [ ] Extracts regenerated if requirements changed

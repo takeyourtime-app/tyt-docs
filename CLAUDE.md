@@ -4,11 +4,11 @@ This file guides Claude Code in the documentation repository of **Take Your Time
 It is public on purpose: it shows how AI is used in this project.
 
 ## What this repository is
-The **single source of truth** for the **core** TYT product: product, requirements, descriptions of every repository, domain, architecture, security, decisions, standards, design, operations, AI workflow, user guides and interview notes. Other repositories are built from it through requirement extracts.
+The **single source of truth** for the **core** TYT product: product, requirements, descriptions of every repository, domain, architecture, security, decisions, standards, design, operations, AI workflow, user guides and interview notes. Other repositories are built from it: each carries a read-only copy of `docs/` and implements requirements by ID (docs definition §7).
 
 ## Sources of truth (read first)
 1. `_bootstrap/product-definition.md`: **validated** description of what TYT is and does. Never contradict it.
-2. `_bootstrap/docs-definition.md`: how this repository is organised and written (structure, formats, IDs, language, extraction, CI).
+2. `_bootstrap/docs-definition.md`: how this repository is organised and written (structure, formats, IDs, language, use by project repos, CI).
 3. `_bootstrap/decisions/`: accepted ADRs.
 
 `_bootstrap/` is temporary input. Its content is moved into the final structure during the build (see `BUILD-PLAN.md`), then the folder is deleted.
@@ -18,7 +18,7 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 2. **English only.** The documentation is written in English only. The product stays bilingual (EN/FR): the glossary gives the French UI term for each domain term. Use glossary terms consistently.
 3. **IDs are permanent.** Follow the ID format of the docs definition. Never renumber or reuse an ID.
 4. **One topic per file**, self-contained, with front matter.
-5. **Requirements:** use the template; Given/When/Then acceptance criteria; fill the **Projects** field accurately (it drives extraction).
+5. **Requirements:** use the template; Given/When/Then acceptance criteria; fill the **Projects** field accurately (it says which repositories implement it).
 6. **Core only.** Nothing specific to one client. Installations are customised only through back-office Settings (ADR-0005).
 7. **Plain Markdown + Mermaid** only. No screenshots.
 8. **Small pull requests:** one build step (or part of one) per pull request.
@@ -28,7 +28,6 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 - Lint: `…`
 - Check links: `…`
 - Check IDs and references: `…`
-- Generate extracts: `…`
 
 ## Conventions
 - Conventional Commits: `docs:`, `chore:`, `ci:`.
@@ -36,10 +35,11 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 
 ## What the AI must NOT do
 - Change the product definition or an accepted ADR without being asked.
+- Set any status to `approved` / `Approved`. New or changed content is always `draft`; only I approve (docs definition §6).
 - Add planning content (roadmaps, task lists for development).
 - Disable CI checks to make a pull request pass.
 
 ## Human responsibilities
-- Validating every product rule and requirement
+- Validating every product rule and requirement, by setting its status to `approved` (docs definition §6)
 - Final review of every pull request
 - Logging notable AI mistakes in `docs/ai/ai-mistakes-log.md`

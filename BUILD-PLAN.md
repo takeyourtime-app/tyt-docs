@@ -15,7 +15,7 @@ Delete this file in the last step.
 4. Commit directly on `main`: `docs: seed tyt-docs with validated sources`. Step 1 starts on its own branch.
 
 ## Step 1: Skeleton, templates and checks
-> Read CLAUDE.md and `_bootstrap/docs-definition.md`. Create the folder structure of section 3 under `docs/`, the `templates/` (requirement, ADR, project description, user guide), the `README.md` landing page, and the CI checks of section 8 (tools in `tools/`, workflow in `.github/workflows/docs.yml`). Fill the Commands section of CLAUDE.md. Don't write content yet.
+> Read CLAUDE.md and `_bootstrap/docs-definition.md`. Create the folder structure of section 3 under `docs/`, the `templates/` (requirement, ADR, project description, user guide), the `README.md` landing page (one link per docs section), and the CI checks of section 8 as decided in ADR-0010: `package.json`, `.nvmrc`, markdownlint config, `tools/check.ts` with internal links and front matter only, workflow in `.github/workflows/docs.yml`. Fill the Commands section of CLAUDE.md. Don't write content yet.
 
 Check: CI runs and passes on the empty structure.
 
@@ -25,17 +25,17 @@ Check: CI runs and passes on the empty structure.
 Check: nothing added or lost compared to the product definition.
 
 ## Step 3: Domain
-> Write `domain/`: glossary (with the French UI term for each term), entities with attributes, types and constraints, booking lifecycle with a Mermaid state diagram, and business rules with BR- IDs. Only from the product definition; open questions where something is missing.
+> Write `domain/`: glossary (with the French UI term for each term), entities with attributes, types and constraints, booking lifecycle with a Mermaid state diagram, and business rules with BR- IDs. Only from the product definition; open questions where something is missing. Extend `tools/check.ts`: BR- ID format and uniqueness.
 
 Check: every term in the product definition is in the glossary. **This step needs careful review: everything else depends on it.**
 
 ## Step 4: Functional requirements
 Do it in three pull requests:
-- 4a: `request`, `availability`, `bookings`
+- 4a: `request`, `availability`, `bookings`, and extend `tools/check.ts`: FR/NFR ID format (area = file name), uniqueness, references resolve, status consistency, **Projects** values
 - 4b: `services`, `staff`, `dashboard`, `settings`, `setup`
 - 4c: `accounts`, `audit`, `localization`
 
-> Write the functional requirements for <files>, using the requirement template, Given/When/Then criteria and an accurate Projects field. Update `requirements/index.md`.
+> Write the functional requirements for <files>, using the requirement template, Given/When/Then criteria and an accurate Projects field.
 
 Check: every feature in `product/features.md` maps to at least one requirement.
 
@@ -52,16 +52,16 @@ One pull request per one or two projects, in build order: `overview` → `tyt-co
 ## Step 8: Design spec
 > Write `design/design-spec.md`: colours, typography, spacing, components, tone of voice, the ready-made themes (each checked for contrast) and exactly what a theme changes.
 
-## Step 9: Extraction and first bundles
-> Build `tools/extract` as described in section 7 and generate `extracts/tyt-contract.md` and `extracts/tyt-api.md`.
+## Step 9: Project repository template
+> Write `templates/project-claude.md` (the CLAUDE.md block for project repositories, section 7 of the docs definition) and `ai/working-in-project-repos.md` (the sync and implement-by-ID workflow).
 
-Check: the bundles are complete enough to start `tyt-contract` with Claude Code.
+Check: with `docs/` copied in and that block in its CLAUDE.md, `tyt-contract` can be started with Claude Code.
 
 ## Step 10: AI, guides, interview, operations (first drafts)
-> Write `ai/` (workflow, mistakes log, working with extracts), `guides/` (guest, staff, owner: plain text, step by step), `interview/general.md`, and `operations/` as outlines to finish in the final phase.
+> Write `ai/` (workflow, mistakes log), `guides/` (guest, staff, owner: plain text, step by step), `interview/` (`general.md` and one file per project, drafted from the project descriptions and ADRs), and `operations/` as outlines to finish in the final phase.
 
 ## Step 11: Close the bootstrap
-> Move the rules of `_bootstrap/docs-definition.md` into `CONTRIBUTING.md`, point CLAUDE.md to `docs/` and `CONTRIBUTING.md` as the sources of truth, delete `_bootstrap/` and `BUILD-PLAN.md`. Update CHANGELOG.
+> Move the rules of `_bootstrap/docs-definition.md` into `CONTRIBUTING.md`, point CLAUDE.md to `docs/` and `CONTRIBUTING.md` as the sources of truth, delete `_bootstrap/` and `BUILD-PLAN.md`.
 
 Check: no reference to `_bootstrap/` remains; CI passes.
 
