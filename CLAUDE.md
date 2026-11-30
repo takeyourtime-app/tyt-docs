@@ -8,14 +8,14 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 
 ## Sources of truth (read first)
 1. `_bootstrap/product-definition.md`: **validated** description of what TYT is and does. Never contradict it.
-2. `_bootstrap/docs-definition.md`: how this repository is organised and written (structure, formats, IDs, bilingual rules, extraction, CI).
+2. `_bootstrap/docs-definition.md`: how this repository is organised and written (structure, formats, IDs, language, extraction, CI).
 3. `_bootstrap/decisions/`: accepted ADRs.
 
 `_bootstrap/` is temporary input. Its content is moved into the final structure during the build (see `BUILD-PLAN.md`), then the folder is deleted.
 
 ## Rules
 1. **No invention.** Only write what follows from the product definition and the ADRs. If something is missing or unclear, write it as an **open question** (in the file, under "Open questions") and tell me. Never decide a product rule silently.
-2. **English is the source; French mirrors it.** Every change to `docs/en/` comes with the same change to `docs/fr/`, in the same pull request, same file names, same IDs. Use the glossary terms in both languages.
+2. **English only.** The documentation is written in English only. The product stays bilingual (EN/FR): the glossary gives the French UI term for each domain term. Use glossary terms consistently.
 3. **IDs are permanent.** Follow the ID format of the docs definition. Never renumber or reuse an ID.
 4. **One topic per file**, self-contained, with front matter.
 5. **Requirements:** use the template; Given/When/Then acceptance criteria; fill the **Projects** field accurately (it drives extraction).
@@ -27,7 +27,7 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 <!-- Filled once tools exist -->
 - Lint: `…`
 - Check links: `…`
-- Check EN/FR parity and IDs: `…`
+- Check IDs and references: `…`
 - Generate extracts: `…`
 
 ## Conventions
@@ -36,12 +36,10 @@ The **single source of truth** for the **core** TYT product: product, requiremen
 
 ## What the AI must NOT do
 - Change the product definition or an accepted ADR without being asked.
-- Leave French behind English.
 - Add planning content (roadmaps, task lists for development).
 - Disable CI checks to make a pull request pass.
 
 ## Human responsibilities
 - Validating every product rule and requirement
-- Reviewing translations
 - Final review of every pull request
-- Logging notable AI mistakes in `docs/en/ai/ai-mistakes-log.md` (and French)
+- Logging notable AI mistakes in `docs/ai/ai-mistakes-log.md`

@@ -1,4 +1,4 @@
-# `tyt-docs` — Documentation definition (v2)
+# `tyt-docs` — Documentation definition (v3)
 
 How the `tyt-docs` repository is organised and written.
 Source for the product itself: `_bootstrap/product-definition.md` (validated v4).
@@ -35,7 +35,7 @@ Planning (no roadmap, no planning issues), client-specific content (data, contac
 2. **Complete and precise.** Every requirement has testable acceptance criteria.
 3. **Traceable.** Stable IDs, never reused or renumbered.
 4. **Extractable.** One topic per file, self-contained, front-matter metadata.
-5. **Fully bilingual.** English is the source; French mirrors it file for file and is updated **in the same pull request**.
+5. **English only.** The documentation is written in English. The product itself stays bilingual (EN/FR); the glossary gives the French UI term for each domain term.
 6. **Readable on GitHub.** Plain Markdown + Mermaid; no generator-specific syntax.
 7. **Docs as code.** Pull requests, CI checks.
 8. **No invention.** Content must follow the validated product definition. Anything not covered is written as an **open question**, not decided silently.
@@ -46,21 +46,19 @@ Planning (no roadmap, no planning issues), client-specific content (data, contac
 
 ```
 tyt-docs/
-├── README.md                  # Bilingual landing page
+├── README.md                  # Landing page
 ├── CLAUDE.md                  # Rules for AI in this repo
 ├── CONTRIBUTING.md            # How to write docs here (from this file, at the end of the build)
 ├── CHANGELOG.md
 ├── templates/                 # requirement, adr, project-description, user-guide
-├── tools/                     # parity check, ID check, requirement extraction
+├── tools/                     # ID check, requirement extraction
 ├── extracts/                  # Generated requirement bundles per repository
-└── docs/
-    ├── en/                    # English (source)
-    └── fr/                    # French: same tree, same file names
+└── docs/                      # Content (tree below)
 ```
 
-### Content tree (identical in `en/` and `fr/`)
+### Content tree
 ```
-docs/<lang>/
+docs/
 ├── index.md
 ├── product/
 │   ├── vision.md              # Vision, delivery model, value proposition
@@ -68,7 +66,7 @@ docs/<lang>/
 │   ├── features.md            # Features per area and per app, linking to requirement IDs
 │   ├── scope.md               # Out of scope + backlog
 ├── domain/
-│   ├── glossary.md            # Terms with EN ↔ FR equivalents
+│   ├── glossary.md            # Terms, with their French UI equivalent
 │   ├── entities.md            # Business, Settings, Service, StaffMember, Booking, User, AuditEntry, …
 │   ├── booking-lifecycle.md   # Pending → Confirmed/Rejected → Cancelled/Completed/NoShow (state diagram)
 │   └── business-rules.md      # BR-xxx
@@ -146,7 +144,7 @@ docs/<lang>/
 | Section | Must contain |
 |---|---|
 | Product | Vision, delivery model, roles, features linked to IDs, out of scope, backlog |
-| Domain | Every term with EN/FR equivalent; entity attributes with types and constraints; lifecycle diagram; rules with IDs |
+| Domain | Every term with its French UI equivalent; entity attributes with types and constraints; lifecycle diagram; rules with IDs |
 | Requirements | Every requirement in the format of section 5. Nothing is built that isn't here |
 | Projects | Per repository: purpose, users, scope (MVP / backlog / out), requirement IDs covered, tech and version policy, folder structure, configuration (env variables), quality gates, test plan, definition of done |
 | Security | Threat model, ASVS L2 checklist with status per item, authentication, data protection, audit log |
@@ -197,19 +195,17 @@ As a staff member, I want to confirm a booking request after calling the guest, 
 Guests cannot confirm or change bookings (BR-004).
 ```
 
-Rules: Given/When/Then criteria (they become tests); the **Projects** field drives extraction; French files keep the same IDs.
+Rules: Given/When/Then criteria (they become tests); the **Projects** field drives extraction.
 
 ---
 
-## 6. Bilingual rules
-- `docs/en/` is the source, `docs/fr/` mirrors it file for file, same PR.
-- Glossary terms are used consistently (e.g. *booking request* ↔ *demande de réservation*, *slot* ↔ *créneau*, *time off* ↔ *absence*, *owner* ↔ *responsable*).
+## 6. Language and front matter
+- The documentation is written in **English only**.
+- The product is bilingual (EN/FR), so the glossary gives the French UI term for each domain term (e.g. *booking request* ↔ *demande de réservation*, *slot* ↔ *créneau*, *time off* ↔ *absence*, *owner* ↔ *responsable*). Glossary terms are used consistently.
 - Front matter in every file:
 ```yaml
 ---
 title: Booking management
-lang: en
-translation: ../../fr/requirements/functional/booking-management.md
 status: draft
 updated: 2026-11-29
 ---
@@ -218,21 +214,19 @@ updated: 2026-11-29
 ---
 
 ## 7. Requirement extraction
-- `tools/extract` reads `docs/en/requirements/**`, `docs/en/domain/business-rules.md` and `docs/en/projects/<repo>.md`, and writes `extracts/<repo>.md`.
+- `tools/extract` reads `docs/requirements/**`, `docs/domain/business-rules.md` and `docs/projects/<repo>.md`, and writes `extracts/<repo>.md`.
 - A bundle contains: the project description, every requirement whose **Projects** field includes the repository, the referenced business rules, and the relevant standards.
 - The target repository gets it as `docs/REQUIREMENTS.md`; its `CLAUDE.md` says: *"Requirements: see docs/REQUIREMENTS.md, extracted from tyt-docs. Don't edit; change tyt-docs instead."*
 - Each bundle shows the `tyt-docs` commit it came from.
-- Bundles are in English.
 
 ## 8. CI checks
-Markdown lint · broken links · EN/FR parity (files and IDs) · ID format and uniqueness · references resolve · front matter present · extracts up to date.
+Markdown lint · broken links · ID format and uniqueness · references resolve · front matter present · extracts up to date.
 
 ## 9. Published version (option, Phase 7)
 Markdown stays the source; a static site can be generated later. Recommended: **Astro Starlight** (built-in i18n). Alternatives: Docusaurus, Zensical. Material for MkDocs is excluded (end of life, November 2026). Decision in an ADR at Phase 7.
 
 ## 10. Definition of done (per document)
 - [ ] Follows its template and section 4
-- [ ] English and French complete
 - [ ] IDs valid, references resolve
 - [ ] CI passes
 - [ ] Extracts regenerated if requirements changed
