@@ -1,45 +1,15 @@
-# <PROJECT_NAME>
+# tyt-docs
 
-<One-sentence description of the project.>
+Functional and technical documentation of the TYT product, written in Markdown.
 
-## Getting started
+## Structure
 
-<!-- TODO(bootstrap): install / run / test instructions -->
-
-See [AGENTS.md](AGENTS.md) for commands and [docs/](docs/) for vision, architecture and decisions.
+| Path | Content |
+|---|---|
+| [docs/functional/](docs/functional/) | What the product does: features, user flows, business rules |
+| [docs/technical/](docs/technical/) | How it is built: architecture, data model, integrations, decisions |
+| [docs/glossary.md](docs/glossary.md) | Domain terms, used consistently across all documents |
 
 ## License
 
-<!-- TODO(bootstrap): <SPDX-ID> © <YEAR> <HOLDER>, see [LICENSE](LICENSE). -->
-
-## Using this template
-
----
-
-## Using this template
-
-> Remove this section once the project is bootstrapped.
-
-A technology-agnostic starter for AI-assisted projects.
-
-**Follow [SETUP.md](SETUP.md)**: the full step-by-step checklist. In short:
-
-1. On GitHub, click **Use this template** → **Create a new repository**.
-2. Clone it and open Claude Code in the folder.
-3. Run `/bootstrap`. Claude will ask about the project and stack, fill in the docs, set up tooling and CI, and verify that build/test/lint work.
-4. Continue with the rest of `SETUP.md` (dev environment, team, CI/CD, operations).
-
-### What's inside
-
-| Path | Purpose |
-|---|---|
-| `AGENTS.md` | AI instructions, tool-agnostic source of truth |
-| `CLAUDE.md` | Imports `AGENTS.md` and adds Claude Code specifics |
-| `.claude/commands/` | `/bootstrap`, `/adr`, `/task` |
-| `.claude/agents/reviewer.md` | Review subagent |
-| `docs/` | Vision, architecture, conventions, glossary, ADRs, plans |
-| `.github/` | Issue/PR templates, CI (secret scan + stack placeholder) |
-
-### Adding other AI tools later
-
-Keep `AGENTS.md` as the single source of truth and add thin pointer files, for example `.github/copilot-instructions.md` or `.cursor/rules/`, that reference it.
+MIT © 2026 Mirado, see [LICENSE](LICENSE).

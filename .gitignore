@@ -1,10 +1,6 @@
 # --- Secrets ---
 .env
 .env.*
-!.env.example
-*.pem
-*.key
-secrets/
 
 # --- Claude Code (personal) ---
 .claude/settings.local.json
@@ -16,12 +12,5 @@ Thumbs.db
 
 # --- Editors ---
 .idea/
-.vscode/*
-!.vscode/extensions.json
+.vscode/
 *.swp
-
-# --- Logs / temp ---
-*.log
-tmp/
-
-# --- Stack-specific (added by /bootstrap) ---
