@@ -31,16 +31,16 @@ Check: every term in the product definition is in the glossary. **This step need
 
 ## Step 4: Functional requirements
 Do it in three pull requests:
-- 4a: `booking-request`, `availability`, `booking-management`
+- 4a: `request`, `availability`, `bookings`
 - 4b: `services`, `staff`, `dashboard`, `settings`, `setup`
-- 4c: `accounts`, `audit-log`, `localization`
+- 4c: `accounts`, `audit`, `localization`
 
 > Write the functional requirements for <files>, using the requirement template, Given/When/Then criteria and an accurate Projects field. Update `requirements/index.md`.
 
 Check: every feature in `product/features.md` maps to at least one requirement.
 
 ## Step 5: Non-functional requirements and security
-> Write `requirements/non-functional/` (security, privacy, quality, operations) and the `security/` section: overview, threat model, OWASP ASVS Level 2 checklist (relevant items, how TYT meets them, where tested, or justified "not applicable"), authentication, data protection, audit log.
+> Write `requirements/non-functional/` (security, privacy, performance, reliability, accessibility, observability, testability, operations) and the `security/` section: overview, threat model, OWASP ASVS Level 2 checklist (relevant items, how TYT meets them, where tested, or justified "not applicable"), authentication, data protection, audit log.
 
 ## Step 6: Project descriptions
 One pull request per one or two projects, in build order: `overview` → `tyt-contract` → `tyt-api` → `tyt-web` → `tyt-admin` → `tyt-mobile` → `portfolio`.

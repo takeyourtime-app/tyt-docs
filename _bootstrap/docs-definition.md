@@ -73,22 +73,26 @@ docs/
 ├── requirements/
 │   ├── index.md               # How requirements work; full ID index
 │   ├── functional/
-│   │   ├── booking-request.md # Guest booking request (REQ)
-│   │   ├── availability.md    # Slot calculation (AVL)
-│   │   ├── booking-management.md # Requests to confirm, calendar, lifecycle (BKG)
-│   │   ├── services.md        # (SVC)
-│   │   ├── staff.md           # Staff, hours, time off (STF)
-│   │   ├── accounts.md        # Back-office accounts, two-step login, sessions (AUTH)
-│   │   ├── audit-log.md       # (AUD)
-│   │   ├── dashboard.md       # (DSH)
-│   │   ├── localization.md    # Languages, formats, time zone (L10N)
-│   │   ├── settings.md        # Back-office settings: profile, branding, regional, hours, policy, texts (SET)
-│   │   └── setup.md           # First-run setup: owner creation, setup wizard, demo data (SETUP)
+│   │   ├── request.md         # Guest booking request
+│   │   ├── availability.md    # Slot calculation
+│   │   ├── bookings.md        # Requests to confirm, calendar, lifecycle
+│   │   ├── services.md
+│   │   ├── staff.md           # Staff, hours, time off
+│   │   ├── accounts.md        # Back-office accounts, two-step login, sessions
+│   │   ├── audit.md           # Audit log
+│   │   ├── dashboard.md
+│   │   ├── localization.md    # Languages, translated texts, formats, time zone
+│   │   ├── settings.md        # Back-office settings: profile, branding, regional, hours, policy, texts
+│   │   └── setup.md           # First-run setup: owner creation, setup wizard, demo data
 │   └── non-functional/
-│       ├── security.md        # Incl. OWASP ASVS Level 2 target (SEC)
-│       ├── privacy.md         # Personal data encryption, searchable encryption (PRIV)
-│       ├── quality.md         # Performance, reliability, accessibility, observability, testability
-│       └── operations.md      # Installation, upgrade, versioning (OPS)
+│       ├── security.md        # Incl. OWASP ASVS Level 2 target
+│       ├── privacy.md         # Personal data encryption, searchable encryption
+│       ├── performance.md
+│       ├── reliability.md
+│       ├── accessibility.md
+│       ├── observability.md
+│       ├── testability.md
+│       └── operations.md      # Installation, upgrade, versioning
 ├── projects/                  # Extensive description of each repository
 │   ├── overview.md            # Map, dependencies, build order, one installation per business
 │   ├── tyt-contract.md
@@ -160,15 +164,19 @@ docs/
 | Prefix | Type | Example |
 |---|---|---|
 | `BR-` | Business rule | `BR-002` Pending and confirmed bookings block their slot |
-| `FR-<AREA>-` | Functional | `FR-BKG-003` Confirm a pending request |
-| `NFR-<AREA>-` | Non-functional | `NFR-SEC-004` Rate limiting on booking requests |
+| `FR-<AREA>-` | Functional | `FR-BOOKINGS-003` Confirm a pending request |
+| `NFR-<AREA>-` | Non-functional | `NFR-SECURITY-004` Rate limiting on booking requests |
 
-Functional areas: `REQ`, `AVL`, `BKG`, `SVC`, `STF`, `AUTH`, `AUD`, `DSH`, `L10N`, `SET`, `SETUP`.
-Non-functional areas: `SEC`, `PRIV`, `PERF`, `REL`, `A11Y`, `OBS`, `I18N`, `TEST`, `OPS`.
+**Area code = file name.** The area is the name of the requirement file in upper case, one word, no hyphen: `FR-BOOKINGS-003` lives in `requirements/functional/bookings.md`, `NFR-SECURITY-004` in `requirements/non-functional/security.md`. Numbers have 3 digits. Format: `^(FR|NFR)-[A-Z]+-\d{3}$` and `^BR-\d{3}$`.
+
+Functional areas: `REQUEST`, `AVAILABILITY`, `BOOKINGS`, `SERVICES`, `STAFF`, `ACCOUNTS`, `AUDIT`, `DASHBOARD`, `LOCALIZATION`, `SETTINGS`, `SETUP`.
+Non-functional areas: `SECURITY`, `PRIVACY`, `PERFORMANCE`, `RELIABILITY`, `ACCESSIBILITY`, `OBSERVABILITY`, `TESTABILITY`, `OPERATIONS`.
+
+A new area means a new file, and the reverse.
 
 ### Template
 ```markdown
-### FR-BKG-003 — Confirm a pending request
+### FR-BOOKINGS-003 — Confirm a pending request
 
 | Field | Value |
 |---|---|
