@@ -178,7 +178,7 @@ docs/
 
 **Area code = file name.** The area is the name of the requirement file in upper case, one word, no hyphen: `FR-BOOKINGS-003` lives in `requirements/functional/bookings.md`, `NFR-SECURITY-004` in `requirements/non-functional/security.md`. Numbers have 3 digits. Format: `^(FR|NFR)-[A-Z]+-\d{3}$`, `^BR-\d{3}$` and `^ADR-\d{4}$` (ADR number = file name prefix).
 
-**Citing IDs.** IDs are cited in plain text (`FR-BOOKINGS-003`, `BR-002`, `ADR-0006`), not as links; links are for documents. Every cited ID must exist. An `Approved` requirement cites only `Approved` business rules. CI checks both.
+**Citing IDs.** IDs are cited in plain text (`FR-BOOKINGS-003`, `BR-002`, `ADR-0006`), not as links; links are for documents. Every ID cited in `docs/` must exist, with one exception: ADRs are records written before the requirements and are not edited (ADR-0009 uses `FR-BOOKINGS-003` as an example), so in ADRs only ADR IDs are checked. IDs in this file and in `templates/` are examples and are not checked. An `Approved` requirement cites only `Approved` business rules. CI checks both.
 
 **Withdrawing.** A requirement or business rule is never deleted or renumbered. To drop one, set its Status to `Withdrawn` and give the reason in one line; its ID is never reused. Project repositories don't implement it.
 
@@ -333,7 +333,7 @@ Run by `npm run lint` (markdownlint-cli2) and `npm run check` (`tools/check.ts`)
 - **Broken internal links** and anchors (not in `templates/`, whose links are placeholders).
 - **Front matter** present in `docs/` (with the exceptions of section 6); **status values** valid.
 - **IDs**: format and uniqueness (BR, FR, NFR, ADR).
-- **References**: every cited ID exists; an `Approved` requirement cites only `Approved` business rules.
+- **References**: every ID cited in `docs/` exists (in ADRs, ADR IDs only; section 5); an `Approved` requirement cites only `Approved` business rules.
 - **Nothing approved with open questions** (section 6).
 - **Projects** values are known repositories (section 5).
 

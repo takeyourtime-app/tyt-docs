@@ -17,7 +17,7 @@ Delete this file in the last step.
 4. Committed directly on `main`. Step 1 starts on its own branch.
 
 ## Product definition v5 (before Step 2)
-Not a pull request of the build: we go through `_bootstrap/product-questions.md` together, one topic at a time, and answer at least the questions marked **Before Step 2**. The answers go into `_bootstrap/product-definition.md`, which becomes v5. Step 1 doesn't depend on it and can run in parallel.
+We go through `_bootstrap/product-questions.md` together, one topic at a time, and answer at least the questions marked **Before Step 2**. The answers go into `_bootstrap/product-definition.md`, which becomes v5. One branch + one pull request, like the steps: once Step 1 is merged, `main` requires the CI check. Step 1 doesn't depend on it and can run in parallel.
 
 ## Step 1: Tooling, templates and README
 > Read CLAUDE.md and `_bootstrap/docs-definition.md`. Create:
@@ -31,12 +31,12 @@ Check: CI runs and passes. Then I make the workflow a required check for `main` 
 
 ## Step 2: Product and decisions
 Starts once the product definition is at v5.
-> From `_bootstrap/product-definition.md`, write `product/`: sections 1–2 → `vision.md`, section 3 → `roles.md`, sections 4–6 → `features.md`, sections 7–8 → `scope.md`. Name the requirement areas in `features.md` as plain text; each part of Step 4 turns its areas into links. Move the ADRs from `_bootstrap/decisions/` to `docs/decisions/`, add their front matter (title only, section 6), and update the ADR path in CLAUDE.md.
+> From `_bootstrap/product-definition.md`, write `product/`: sections 1–2 → `vision.md`, section 3 → `roles.md`, sections 4–6 → `features.md`, sections 7–8 → `scope.md`. Describe the booking lifecycle (section 4.2) in words only: its diagram is drawn once, in `domain/booking-lifecycle.md` (Step 3). Name the requirement areas in `features.md` as plain text; each part of Step 4 turns its areas into links. Move the ADRs from `_bootstrap/decisions/` to `docs/decisions/`, add their front matter (title only, section 6), and update the ADR path in CLAUDE.md.
 
 Check: nothing added or lost compared to the product definition; every section of it is in one product file. From now on, product changes are made in `docs/product/` (as `draft`); the product definition stays as the record of what was validated.
 
 ## Step 3: Domain
-> Write `domain/`: glossary (with the French UI term for each term), entities with business attributes, types and constraints, booking lifecycle with a Mermaid state diagram, and business rules in the business rule format. Only from the product definition; open questions where something is missing. The product definition gives few French terms: the others are proposals for my review. Extend `tools/check.ts`: BR- ID format and uniqueness, status values, nothing `Approved` with open questions.
+> Write `domain/`: glossary (with the French UI term for each term), entities with business attributes, types and constraints, booking lifecycle with a Mermaid state diagram (linked from `product/features.md`), and business rules in the business rule format. Only from the product definition; open questions where something is missing. The product definition gives few French terms: the others are proposals for my review. Extend `tools/check.ts`: BR- ID format and uniqueness, status values, nothing `Approved` with open questions.
 
 Check: every term in the product definition is in the glossary. **This step needs careful review: everything else depends on it.**
 
