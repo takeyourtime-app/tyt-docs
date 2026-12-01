@@ -1,7 +1,7 @@
 # `tyt-docs` — Documentation definition (v3)
 
 How the `tyt-docs` repository is organised and written.
-Source for the product itself: `_bootstrap/product-definition.md` (validated v4).
+Source for the product itself: `_bootstrap/product-definition.md` (validated), whose content moves to `docs/product/` in build Step 2. Known gaps in it: `_bootstrap/product-questions.md`.
 
 ---
 
@@ -51,6 +51,8 @@ tyt-docs/
 ├── CONTRIBUTING.md            # How to write docs here (from this file, at the end of the build)
 ├── templates/                 # requirement, nfr, business-rule, adr, project-description, user-guide, project-claude (CLAUDE.md block for project repos)
 ├── tools/                     # check.ts: links, front matter, IDs, references, status (ADR-0010)
+├── package.json, .nvmrc, .markdownlint-cli2.jsonc  # Doc tooling (ADR-0010)
+├── .github/workflows/docs.yml # CI: lint + check on every pull request
 └── docs/                      # Content (tree below)
 ```
 
@@ -60,12 +62,12 @@ docs/
 ├── product/
 │   ├── vision.md              # Vision, delivery model, value proposition
 │   ├── roles.md               # Guest, Staff, Owner (super user); Operator (me, outside the app)
-│   ├── features.md            # Features per area and per app, linking to requirement IDs
+│   ├── features.md            # Features per area and per app, linking to their requirement areas
 │   └── scope.md               # Out of scope + backlog
 ├── domain/
 │   ├── glossary.md            # Terms, with their French UI equivalent
 │   ├── entities.md            # Business, Settings, Service, StaffMember, Booking, User, AuditEntry, …
-│   ├── booking-lifecycle.md   # Pending → Confirmed/Rejected → Cancelled/Completed/NoShow (state diagram)
+│   ├── booking-lifecycle.md   # Pending → Confirmed/Rejected → Cancelled/Completed/No-show (state diagram)
 │   └── business-rules.md      # BR-xxx
 ├── requirements/
 │   ├── functional/
@@ -74,7 +76,7 @@ docs/
 │   │   ├── bookings.md        # Requests to confirm, calendar, lifecycle
 │   │   ├── services.md
 │   │   ├── staff.md           # Staff, hours, time off
-│   │   ├── accounts.md        # Back-office accounts, two-step login, sessions
+│   │   ├── accounts.md        # Back-office accounts, two-step login, sessions, connecting the mobile app to an installation (ADR-0002)
 │   │   ├── audit.md           # Audit log
 │   │   ├── dashboard.md
 │   │   ├── localization.md    # Languages, translated texts, formats, time zone
@@ -90,13 +92,13 @@ docs/
 │       ├── testability.md
 │       └── operations.md      # Installation, upgrade, versioning
 ├── projects/                  # Extensive description of each repository
-│   ├── overview.md            # Map, dependencies, build order, one installation per business
+│   ├── overview.md            # Map, dependencies (contract first, ADR-0001), one installation per business
 │   ├── tyt-contract.md
 │   ├── tyt-api.md
 │   ├── tyt-web.md             # Guest booking website
 │   ├── tyt-admin.md           # Back-office
 │   ├── tyt-mobile.md          # Staff and owner app
-│   └── portfolio.md           # Open question: what this repository is
+│   └── portfolio.md           # Open question: what this repository is (product questions, Q47)
 ├── architecture/
 │   ├── overview.md            # Context and container diagrams
 │   ├── data-model.md          # ER diagram
@@ -121,8 +123,10 @@ docs/
 ├── operations/                # For me as operator (written mostly in the final phase, ADR-0004)
 │   ├── installation.md        # Install a new client: server settings, owner account command, demo-data command
 │   ├── upgrade.md             # Move a client to a new core version
-│   └── releases.md            # Versioning of the core, database migrations, release notes
-├── decisions/                 # ADRs
+│   ├── releases.md            # Versioning of the core, database migrations, release notes
+│   ├── key-management.md      # Procedure for the personal-data encryption keys (ADR-0007)
+│   └── monitoring.md          # Monitoring of each installation (ADR-0004)
+├── decisions/                 # ADRs: NNNN-short-title.md (format in section 5)
 ├── ai/
 │   ├── ai-workflow.md
 │   ├── ai-mistakes-log.md
@@ -133,7 +137,7 @@ docs/
 │   └── owner-guide.md
 └── interview/                 # Public
     ├── general.md
-    └── <project>.md           # One per repository in projects/
+    └── <project>.md           # One per repository in projects/ (not overview.md)
 ```
 
 ---
@@ -141,12 +145,17 @@ docs/
 ## 4. Content standards
 | Section | Must contain |
 |---|---|
-| Product | Vision, delivery model, roles, features linked to IDs, out of scope, backlog |
+| Product | Vision, delivery model, roles, features linked to their requirement areas, security promises, out of scope, backlog |
 | Domain | Every term with its French UI equivalent; entity attributes with types and constraints; lifecycle diagram; rules with IDs |
 | Requirements | Every requirement in the format of section 5. Nothing is built that isn't here |
 | Projects | Per repository: purpose, users, scope (MVP / backlog / out), requirement IDs covered, tech and version policy, folder structure, configuration (env variables), quality gates, test plan, definition of done |
-| Security | Threat model, ASVS L2 checklist with status per item, authentication, data protection, audit log |
-| Operations | Step-by-step procedures for installing and upgrading a client installation |
+| Architecture | Context and container diagrams, data model, integration, settings and branding, testing strategy; cites the IDs it serves |
+| Security | Threat model, ASVS L2 checklist (per relevant item: how TYT meets it, where it's tested, or why it's not applicable), authentication, data protection, audit log |
+| Standards | Rules every project repository follows (API, code, Git, i18n, accessibility); cites the IDs it serves |
+| Design | Colours, typography, spacing, components, tone of voice, ready-made themes and what a theme changes |
+| Decisions | ADRs in the format of section 5 |
+| Operations | Step-by-step procedures for installing, upgrading, monitoring a client installation and managing its keys |
+| AI | How AI is used, its notable mistakes, how project repositories use tyt-docs (section 7) |
 | Guides | Plain-text step-by-step tasks covering every feature of the role, plus troubleshooting |
 | Interview | 4–8 questions per project, concise answers, links to docs |
 
@@ -165,8 +174,13 @@ docs/
 | `BR-` | Business rule | `BR-002` Pending and confirmed bookings block their slot |
 | `FR-<AREA>-` | Functional | `FR-BOOKINGS-003` Confirm a pending request |
 | `NFR-<AREA>-` | Non-functional | `NFR-SECURITY-004` Rate limiting on booking requests |
+| `ADR-` | Architecture decision record | `ADR-0006` Guest booking requests, confirmed by phone |
 
-**Area code = file name.** The area is the name of the requirement file in upper case, one word, no hyphen: `FR-BOOKINGS-003` lives in `requirements/functional/bookings.md`, `NFR-SECURITY-004` in `requirements/non-functional/security.md`. Numbers have 3 digits. Format: `^(FR|NFR)-[A-Z]+-\d{3}$` and `^BR-\d{3}$`.
+**Area code = file name.** The area is the name of the requirement file in upper case, one word, no hyphen: `FR-BOOKINGS-003` lives in `requirements/functional/bookings.md`, `NFR-SECURITY-004` in `requirements/non-functional/security.md`. Numbers have 3 digits. Format: `^(FR|NFR)-[A-Z]+-\d{3}$`, `^BR-\d{3}$` and `^ADR-\d{4}$` (ADR number = file name prefix).
+
+**Citing IDs.** IDs are cited in plain text (`FR-BOOKINGS-003`, `BR-002`, `ADR-0006`), not as links; links are for documents. Every cited ID must exist. An `Approved` requirement cites only `Approved` business rules. CI checks both.
+
+**Withdrawing.** A requirement or business rule is never deleted or renumbered. To drop one, set its Status to `Withdrawn` and give the reason in one line; its ID is never reused. Project repositories don't implement it.
 
 Functional areas: `REQUEST`, `AVAILABILITY`, `BOOKINGS`, `SERVICES`, `STAFF`, `ACCOUNTS`, `AUDIT`, `DASHBOARD`, `LOCALIZATION`, `SETTINGS`, `SETUP`.
 Non-functional areas: `SECURITY`, `PRIVACY`, `PERFORMANCE`, `RELIABILITY`, `ACCESSIBILITY`, `OBSERVABILITY`, `TESTABILITY`, `OPERATIONS`.
@@ -206,7 +220,7 @@ None.
 
 Rules:
 - Given/When/Then criteria (they become tests).
-- The **Projects** field says which repositories implement the requirement. Known repositories are the files in `projects/` (except `overview.md`).
+- The **Projects** field says which repositories implement the requirement. Known repositories are the core repositories of the product definition: `tyt-contract`, `tyt-api`, `tyt-web`, `tyt-admin`, `tyt-mobile`. CI checks the values against this list, so the check works before `projects/` is written.
 - **Roles**: Guest, Staff, Owner, Operator, or System (automatic behaviour).
 - Requirements exist for the **MVP only**. Backlog items stay in `product/scope.md` until they are promoted, so there is no priority field.
 
@@ -250,19 +264,24 @@ No double booking, even before staff confirm by phone (ADR-0006).
 None.
 ```
 
+### ADR format (`decisions/`)
+- File `NNNN-short-title.md`, next free number; title `# ADR-NNNN: <title>`.
+- Fields and sections, as in the existing ADRs: **Status**, **Date** (of the decision), Context, Options considered (the chosen one marked ⭐), Decision, Consequences, AI involvement.
+- An accepted ADR is not rewritten. A changed decision is a new ADR, and the old one becomes `Superseded by NNNN`.
+
 ---
 
 ## 6. Language and front matter
 - The documentation is written in **English only**.
 - The product is bilingual (EN/FR), so the glossary gives the French UI term for each domain term (e.g. *booking request* ↔ *demande de réservation*, *slot* ↔ *créneau*, *time off* ↔ *absence*, *owner* ↔ *responsable*). Glossary terms are used consistently.
-- Front matter in every file:
+- Front matter in every Markdown file under `docs/` (root files and `templates/` have none):
 ```yaml
 ---
 title: Vision
 status: draft        # draft | approved
 ---
 ```
-No date field: git records when each file changed.
+No date field in front matter: git records when each file changed (an ADR keeps its decision date in its body).
 - **Exceptions** (status is not stored in front matter, only `title`):
   - **Requirement files and `domain/business-rules.md`**: each requirement or rule has its own `Status`; the file's status is derived from them, not written.
   - **ADRs**: the ADR's own `Status` is the only status (`Proposed` = draft, `Accepted` = approved, or `Superseded by NNNN`).
@@ -273,11 +292,12 @@ A status answers one question: **have I (the maintainer) validated it?** It neve
 | Level | Values | Meaning |
 |---|---|---|
 | File (front matter `status`) | `draft` / `approved` | `draft`: written or changed by Claude Code, not yet validated. `approved`: read and validated. |
-| Requirement or business rule (`Status` field) | `Draft` / `Approved` | Each one is validated on its own. |
+| Requirement or business rule (`Status` field) | `Draft` / `Approved` / `Withdrawn` | Each one is validated on its own. `Withdrawn`: dropped, ID kept (section 5). |
 | ADR (`Status` field) | `Proposed` / `Accepted` / `Superseded by NNNN` | Claude Code may only write `Proposed`. |
 
 - **New or changed content is `draft`.** Any change to approved content sets it back to `draft` until it is validated again.
-- **Nothing with an open question is approved.** A requirement or business rule whose *Open questions* block is not `None.` cannot be `Approved`. CI checks this.
+- **Open questions are written where they arise:** in the *Open questions* block of a requirement or business rule, or in an `## Open questions` section at the end of any other file.
+- **Nothing with an open question is approved.** A requirement or business rule whose *Open questions* block is not `None.` cannot be `Approved`; a file whose `## Open questions` section is not `None.` cannot be `approved`. CI checks this.
 - **No "Implemented" status.** Progress is not tracked here. Whether a requirement is built is shown in the implementing repository, by tests named after its ID (e.g. `FR-BOOKINGS-003: confirming a pending booking sets it to Confirmed`).
 - **Only approved requirements and business rules are implemented** (section 7).
 
@@ -309,7 +329,15 @@ Each project repository's `CLAUDE.md` includes the block from `templates/project
 ## 8. CI checks
 Run by `npm run lint` (markdownlint-cli2) and `npm run check` (`tools/check.ts`), see ADR-0010.
 
-Markdown lint · broken internal links · front matter present (with the exceptions of section 6) · ID format and uniqueness · references resolve · nothing `Approved` with open questions · **Projects** values are known repositories.
+- **Markdown lint** on every Markdown file except, during the build, `_bootstrap/` and `BUILD-PLAN.md`. Line length is not checked (prose isn't hard-wrapped).
+- **Broken internal links** and anchors (not in `templates/`, whose links are placeholders).
+- **Front matter** present in `docs/` (with the exceptions of section 6); **status values** valid.
+- **IDs**: format and uniqueness (BR, FR, NFR, ADR).
+- **References**: every cited ID exists; an `Approved` requirement cites only `Approved` business rules.
+- **Nothing approved with open questions** (section 6).
+- **Projects** values are known repositories (section 5).
+
+The checks are added gradually, as the first content of each kind is written (ADR-0010, build plan).
 
 ## 9. Published version (option)
 Markdown stays the source. A static site may be generated later; the tool is decided in an ADR at that time.
@@ -317,4 +345,6 @@ Markdown stays the source. A static site may be generated later; the tool is dec
 ## 10. Definition of done (per document)
 - [ ] Follows its template and section 4
 - [ ] IDs valid, references resolve
+- [ ] Status `draft` (ADRs: `Proposed`)
+- [ ] Open questions written in the file and reported
 - [ ] CI passes
