@@ -166,18 +166,16 @@ Madagascar's personal-data law (Law 2014-038) is the legal floor; TYT is designe
 | Bookings and their history | While the Accounts exist; anonymised when one is deleted |
 | Reports and Disputes | 2 years after they close |
 | Audit log entries | 12 months |
-| Accounts with no sign-in for 3 years | Deleted, after a notice in the app |
+| Accounts with no sign-in for 3 years | Deleted, after a notice in the app; people who use only the website or no longer have the app are not warned |
 | Backups | Roll over within 30 days, so erased data leaves them within a month |
 | Searches with no results | Totals only, never linked to a person |
 
-- **Hosting:** an EU region of a major cloud provider. GDPR applies there, and the EU meets the adequacy condition for personal data sent abroad from Madagascar.
-- **Third parties:** the bot-check service is named in the privacy notice.
+- **Hosting:** AWS, Paris region (EU). GDPR applies there, and the EU meets the adequacy condition for personal data sent abroad from Madagascar.
+- **Third parties:** the hosting provider and the bot-check service are named in the privacy notice.
 
 ## 14. Out of scope
 Payments in TYT · exact addresses · chat · video calls · rescheduling · notifications on the website · SMS notifications · replies to Reviews · paid placement in Search.
 
 ## 15. Open questions
 1. **Revenue model** after the free launch. Already settled: money never passes through TYT, so it cannot take a cut of payments, and Search has no paid placement.
-2. **Cloud provider** within an EU region.
-3. **Malagasy law check:** the transfer rules of Law 2014-038 and whether the CMIL is up and running were taken from secondary sources (law firm summaries); check them against the official text.
-4. **Inactive-account notice:** a Customer who uses only the website gets no notifications (no email, no SMS notifications). How are they warned before their Account is deleted for inactivity?
+2. **Malagasy law check:** the CMIL, Madagascar's data-protection authority, is running. Its members were sworn in in August 2025, and in February 2026 it was registering files and could warn, fine and seize databases (Malagasy press). TYT will likely have to declare its processing to the CMIL, or get its permission (for CIN numbers, for example), before launch. Still to check against the official text of Law 2014-038: the rules for sending personal data abroad, and which filing TYT needs.
