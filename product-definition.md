@@ -27,7 +27,7 @@ Each person has one **Account**, used in the app and on the website.
 - **Booking for someone else:** a Customer can book for another person (a child, a parent) from their own Account, and remains responsible for the Booking.
 
 ## 3. Professionals and Services
-- **Verification:** a Professional signs up, gives their CIN and a verified phone number, and an Admin checks them. The Profile goes public only after that. A NIF and STAT number are optional; giving them adds a **Registered business** mark to the Profile.
+- **Verification:** a Professional signs up, gives their CIN and a verified phone number, and an Admin checks them. The Profile goes public only after that. On a refusal, the Admin gives a reason from a fixed list, with an optional note; the Professional can fix the problem and ask again, as often as needed. A NIF and STAT number are optional; giving them adds a **Registered business** mark to the Profile.
 - **One CIN, one Professional:** at Verification, TYT keeps a **Fingerprint** of the CIN number and refuses a second Verification with the same CIN.
 - **Launch area:** at launch, every Professional's Home Area is in greater Antananarivo, including Professionals who offer only online Services.
 - **Service:** name, description (up to 500 characters), fixed duration, price (in ariary), one **Category** and one **Location**: at the Professional's address, at the Customer's address, or online. Work of unknown length is offered as a first visit.
@@ -109,6 +109,7 @@ Every free text in TYT follows the same **Content rules**: request notes, Profil
 
 ## 9. Admins
 - Review Verifications and Category and Area suggestions; handle Reports and Disputes.
+- **Reports:** sent from a Profile, a Review, a request or a past Booking. The reporter learns only "action taken" or "no breach found". The reported person is told what changed and why, but not who reported, unless that is obvious (as with a contested no-show).
 - **Full support access:** can change or cancel any Booking and act on a user's behalf. Every such action is marked in the Booking's history.
 - **Suspension:** hides the Account's Profile and cancels all its pending and upcoming Bookings, marked "Cancelled by Admin", with no Late cancellation for the other side. Deleting a Suspended Account does not let the person sign up again (see §13).
 - **Lists** that Admins maintain:
@@ -123,6 +124,12 @@ Every free text in TYT follows the same **Content rules**: request notes, Profil
 | Mobile app (React Native) | Customers and Professionals | One app, one Account; switch between "Booking" and "My business". Push notifications. |
 | Admin back-office (Angular) | Admins | |
 | API + shared contract | All apps | |
+
+**Push notifications** (mobile app only):
+- **Booking changes:** any change to a Booking that the person did not make themselves: new request, accepted, declined, expired, withdrawn, cancelled, outcome decided by an Admin.
+- **Reminder:** the evening before a Confirmed Booking, to both sides, unless it was confirmed after that.
+- **Prompts to act:** the "did it happen?" question after the end time; the Review window when it opens and on its last day.
+- **Decisions about the person:** Verification result, a Category or Area suggestion decided, the result of a Report they sent, a measure taken after a Report about them (Review text removed, Suspension…).
 
 ## 11. Accounts and sign-in
 - Sign-up is open to **Malagasy mobile numbers (+261)** only.
@@ -171,7 +178,7 @@ Madagascar's personal-data law (Law 2014-038) is the legal floor; TYT is designe
 | Searches with no results | Totals only, never linked to a person |
 
 - **Hosting:** AWS, Paris region (EU). GDPR applies there, and the EU meets the adequacy condition for personal data sent abroad from Madagascar.
-- **Third parties:** the hosting provider and the bot-check service are named in the privacy notice.
+- **Third parties:** the hosting provider, the SMS provider and the bot-check service are named in the privacy notice.
 
 ## 14. Out of scope
 Payments in TYT · exact addresses · chat · video calls · rescheduling · notifications on the website · SMS notifications · replies to Reviews · paid placement in Search.
