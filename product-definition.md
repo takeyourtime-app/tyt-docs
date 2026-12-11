@@ -178,7 +178,7 @@ Madagascar's personal-data law (Law 2014-038) is the legal floor; TYT is designe
 | Searches with no results | Totals only, never linked to a person |
 
 - **Hosting:** AWS, Paris region (EU). GDPR applies there, and the EU meets the adequacy condition for personal data sent abroad from Madagascar.
-- **Third parties:** the hosting provider, the SMS provider and the bot-check service are named in the privacy notice.
+- **Third parties:** the hosting provider, the SMS provider, the push service and the bot-check service are named in the privacy notice.
 
 ## 14. Out of scope
 Payments in TYT · exact addresses · chat · video calls · rescheduling · notifications on the website · SMS notifications · replies to Reviews · paid placement in Search.
